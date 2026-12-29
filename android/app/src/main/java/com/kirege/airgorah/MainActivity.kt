@@ -2,10 +2,14 @@ package com.kirege.airgorah
 
 import android.Manifest
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.hardware.usb.UsbManager
 import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
@@ -16,6 +20,18 @@ import android.widget.TextView
 class MainActivity : Activity() {
     private lateinit var content: LinearLayout
     private lateinit var status: TextView
+    private var receiverRegistered = false
+
+    private val scanReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != WifiManager.SCAN_RESULTS_AVAILABLE_ACTION) return
+            val updated = intent.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false)
+            showObservations(
+                if (updated) "Fresh Android Wi-Fi scan completed."
+                else "Android did not provide fresh results; showing the latest cached scan."
+            )
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,14 +48,19 @@ class MainActivity : Activity() {
             textSize = 15f
             text = "Read-only Wi-Fi observations. No attack traffic is generated."
         }
-        val refresh = Button(this).apply {
-            text = "Read available Wi-Fi scan results"
+        val scan = Button(this).apply {
+            text = "Scan nearby Wi-Fi networks"
+            setOnClickListener { requestScan() }
+        }
+        val latest = Button(this).apply {
+            text = "Show latest available results"
             setOnClickListener { showObservations() }
         }
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(heading)
         page.addView(status)
-        page.addView(refresh)
+        page.addView(scan)
+        page.addView(latest)
         page.addView(content)
         setContentView(ScrollView(this).apply { addView(page) })
 
@@ -50,7 +71,53 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun showObservations() {
+    override fun onStart() {
+        super.onStart()
+        if (!receiverRegistered) {
+            val filter = IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(scanReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("DEPRECATION")
+                registerReceiver(scanReceiver, filter)
+            }
+            receiverRegistered = true
+        }
+    }
+
+    override fun onStop() {
+        if (receiverRegistered) {
+            unregisterReceiver(scanReceiver)
+            receiverRegistered = false
+        }
+        super.onStop()
+    }
+
+    private fun requestScan() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            status.text = "Location permission is needed by Android to scan nearby Wi-Fi networks."
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST)
+            return
+        }
+        val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        if (!wifi.isWifiEnabled) {
+            status.text = "Wi-Fi is turned off. Enable it in Android Settings, then scan again."
+            return
+        }
+        try {
+            if (wifi.startScan()) {
+                status.text = "Requesting a Wi-Fi scan. Android may take a few seconds to return results."
+            } else {
+                showObservations("Android declined a fresh scan, possibly because of scan throttling. Showing cached results.")
+            }
+        } catch (_: SecurityException) {
+            status.text = "Android denied the scan request. Check Wi-Fi and location permissions."
+        } catch (_: Exception) {
+            status.text = "Could not request a Wi-Fi scan on this device."
+        }
+    }
+
+    private fun showObservations(statusMessage: String? = null) {
         content.removeAllViews()
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             status.text = "Location permission is needed by Android to read nearby Wi-Fi scan results."
@@ -61,20 +128,26 @@ class MainActivity : Activity() {
         addLine("Wi-Fi enabled: ${wifi.isWifiEnabled}")
         addLine("USB devices currently attached: ${usb.deviceList.size}")
         addLine("USB presence does not prove monitor-mode or packet-injection compatibility.")
-        addLine("Root access and adapter driver support are not yet tested by this starter.")
+        addLine("Root access and adapter driver support are not yet tested by this app.")
         if (!wifi.isWifiEnabled) {
-            addLine("Turn on Wi-Fi in Android Settings, then refresh.")
+            status.text = "Wi-Fi is off. Enable it in Android Settings to view scan results."
             return
         }
         try {
             val results = wifi.scanResults
-            status.text = "Showing ${results.size} results from Android's latest available system scan."
+            status.text = statusMessage ?: "Showing ${results.size} results from Android's latest available system scan."
             if (results.isEmpty()) addLine("No results available. Android controls scan timing and may throttle updates.")
             results.sortedByDescending { it.level }.forEach { result ->
                 val ssid = result.SSID.takeIf { it.isNotBlank() } ?: "(hidden network)"
                 val security = WifiSecurityClassifier.classify(result.capabilities)
-                val level = WifiManager.calculateSignalLevel(result.level, 5)
-                addLine("$ssid\nSecurity: $security · Signal: $level/4 · Frequency: ${result.frequency} MHz")
+                val signal = WifiManager.calculateSignalLevel(result.level, 5)
+                val band = when {
+                    result.frequency in 2400..2500 -> "2.4 GHz"
+                    result.frequency in 4900..5900 -> "5 GHz"
+                    result.frequency in 5925..7125 -> "6 GHz"
+                    else -> "Unknown band"
+                }
+                addLine("$ssid\nSecurity: $security · Signal: $signal/4 (${result.level} dBm) · $band · ${result.frequency} MHz")
             }
         } catch (_: SecurityException) {
             status.text = "Android denied access to Wi-Fi scan results. Check permission and system location settings."
