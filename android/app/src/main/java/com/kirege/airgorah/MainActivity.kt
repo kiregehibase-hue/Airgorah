@@ -136,10 +136,10 @@ class MainActivity : Activity() {
         addLine("Android version: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         addLine("Kernel version: ${System.getProperty("os.version") ?: "unavailable"}")
         val suCandidates = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/system_ext/bin/su", "/vendor/bin/su")
-            .filter { path -> try { File(path).canExecute() } catch (_: Exception) { false } }
+            .filter { path -> try { File(path).exists() } catch (_: Exception) { false } }
         addLine(
             if (suCandidates.isEmpty()) "No common su binary detected. Root access is not verified."
-            else "Potential su binary detected: ${suCandidates.joinToString()}. Root access is not verified."
+            else "Potential su binary path found: ${suCandidates.joinToString()}. Root access is not verified."
         )
         addLine("Wi-Fi enabled: ${wifi.isWifiEnabled}")
         addLine("USB devices currently attached: ${usb.deviceList.size}")
