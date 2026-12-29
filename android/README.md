@@ -11,6 +11,17 @@ A separate Kotlin/Android application module for the Airgorah project.
 
 This is a read-only defensive starter. It does not transmit packets, disconnect clients, create rogue access points, capture handshakes, collect credentials, or crack passwords.
 
+## Security and privacy
+
+- The Android app is a read-only observation starter; no active wireless testing is implemented.
+- Android permissions are limited to Wi-Fi state, location permission required by supported Android scan APIs, and USB host feature detection.
+- App backup is disabled.
+- Never commit signing keys, API tokens, passwords, private certificates, local.properties, or unredacted capture files.
+- Wi-Fi identifiers and capture files can reveal location and network details. Do not publish raw scan exports or captures without reviewing and redacting them.
+- Only assess networks and devices you own or have explicit permission to test.
+
+See the repository [SECURITY.md](../SECURITY.md) for vulnerability reporting.
+
 ## Build
 
 Open the `android/` folder in Android Studio, install Android SDK Platform 35 and a JDK 17, then run the `app` configuration.
