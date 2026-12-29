@@ -22,8 +22,7 @@ This is a read-only defensive starter. It does not transmit packets, disconnect 
 
 See the repository [SECURITY.md](../SECURITY.md) for vulnerability reporting.
 
-## Build
-
+Before release, complete the [Physical Device Acceptance Checklist](DEVICE_TEST_CHECKLIST.md).\n\n## Build\n
 Open the `android/` folder in Android Studio, install Android SDK Platform 35 and a JDK 17, then run the `app` configuration.
 
 Alternatively, with Gradle 8.9 installed:
