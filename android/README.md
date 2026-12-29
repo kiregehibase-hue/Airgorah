@@ -25,7 +25,8 @@ See the repository [SECURITY.md](../SECURITY.md) for vulnerability reporting.
 
 Before release, complete the [Physical Device Acceptance Checklist](DEVICE_TEST_CHECKLIST.md) and follow the [release signing guide](RELEASE_SIGNING.md). CI release APKs are unsigned.
 
-## Build\n
+## Build
+
 Open the `android/` folder in Android Studio, install Android SDK Platform 35 and a JDK 17, then run the `app` configuration.
 
 Alternatively, with Gradle 8.9 installed:
