@@ -16,6 +16,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var content: LinearLayout
@@ -132,6 +133,14 @@ class MainActivity : Activity() {
         }
         val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val usb = applicationContext.getSystemService(Context.USB_SERVICE) as UsbManager
+        addLine("Android version: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+        addLine("Kernel version: ${System.getProperty("os.version") ?: "unavailable"}")
+        val suCandidates = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/system_ext/bin/su", "/vendor/bin/su")
+            .filter { path -> try { File(path).canExecute() } catch (_: Exception) { false } }
+        addLine(
+            if (suCandidates.isEmpty()) "No common su binary detected. Root access is not verified."
+            else "Potential su binary detected: ${suCandidates.joinToString()}. Root access is not verified."
+        )
         addLine("Wi-Fi enabled: ${wifi.isWifiEnabled}")
         addLine("USB devices currently attached: ${usb.deviceList.size}")
         usb.deviceList.values.forEach { device ->
