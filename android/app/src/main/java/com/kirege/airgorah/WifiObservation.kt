@@ -15,7 +15,9 @@ internal object WifiSecurityClassifier {
             "WPA2" in value || "RSN" in value -> "WPA2"
             "WPA" in value -> "WPA"
             "WEP" in value -> "WEP"
-            else -> "Open / unknown"
+            "OWE" in value -> "Enhanced Open (OWE)"
+            "[ESS]" in value -> "Open"
+            else -> "Unknown"
         }
     }
 }
