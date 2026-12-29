@@ -6,7 +6,7 @@ A separate Kotlin/Android application module for the Airgorah project.
 
 - Requests a standard Android Wi-Fi scan and listens for the system result broadcast; also supports reading the latest cached results.
 - Displays SSID (or hidden-network label), advertised security capabilities, signal level in Android's 0–4 scale and dBm, frequency, and Wi-Fi band.
-- Reports whether Wi-Fi is enabled and whether USB devices are attached.
+- Reports whether Wi-Fi is enabled and inventories attached USB devices by available manufacturer/product labels, vendor/product IDs, and interface classes.
 - Includes unit tests for the Wi-Fi security classifier.
 
 This is a read-only defensive starter. It does not transmit packets, disconnect clients, create rogue access points, capture handshakes, collect credentials, or crack passwords.
