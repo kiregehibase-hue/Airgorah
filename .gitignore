@@ -4,5 +4,21 @@ dist/
 .DS_Store
 .env*
 !.env.example
-
 captures/
+
+# Android/Gradle local state
+.gradle/
+android/**/build/
+android/local.properties
+.idea/
+*.iml
+
+# Signing material and secrets - never commit
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+
+# Android build outputs
+*.apk
+*.aab
