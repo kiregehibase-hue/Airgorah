@@ -85,6 +85,13 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::content.isInitialized &&
+            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        ) showObservations()
+    }
+
     override fun onStop() {
         if (receiverRegistered) {
             unregisterReceiver(scanReceiver)
@@ -128,18 +135,24 @@ class MainActivity : Activity() {
         addLine("Wi-Fi enabled: ${wifi.isWifiEnabled}")
         addLine("USB devices currently attached: ${usb.deviceList.size}")
         usb.deviceList.values.forEach { device ->
-            val vendor = device.vendorId.toString(16).padStart(4, '0')
-            val product = device.productId.toString(16).padStart(4, '0')
-            val label = listOfNotNull(device.manufacturerName, device.productName)
-                .filter { it.isNotBlank() }
-                .joinToString(" ")
-                .ifBlank { "Unidentified USB device" }
-            val interfaceClasses = (0 until device.interfaceCount)
-                .map { device.getInterface(it).interfaceClass }
-                .distinct()
-                .joinToString(", ")
-                .ifBlank { "none" }
-            addLine("$label\nUSB VID:PID $vendor:$product · Interfaces: $interfaceClasses")
+            try {
+                val vendor = device.vendorId.toString(16).padStart(4, '0')
+                val product = device.productId.toString(16).padStart(4, '0')
+                val label = listOfNotNull(device.manufacturerName, device.productName)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" ")
+                    .ifBlank { "Unidentified USB device" }
+                val interfaceClasses = (0 until device.interfaceCount)
+                    .map { device.getInterface(it).interfaceClass }
+                    .distinct()
+                    .joinToString(", ")
+                    .ifBlank { "none" }
+                addLine("$label\nUSB VID:PID $vendor:$product · Interfaces: $interfaceClasses")
+            } catch (_: SecurityException) {
+                addLine("USB device detected; Android restricted access to its descriptors.")
+            } catch (_: Exception) {
+                addLine("USB device detected; descriptor details are unavailable.")
+            }
         }
         addLine("USB presence or IDs do not prove Wi-Fi chipset, driver, monitor-mode, or packet-injection compatibility.")
         addLine("Root access and adapter driver support are not yet tested by this app.")
