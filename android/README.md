@@ -4,8 +4,8 @@ A separate Kotlin/Android application module for the Airgorah project.
 
 ## Current implementation
 
-- Reads Wi-Fi scan results already made available by Android.
-- Displays SSID (or hidden-network label), advertised security capabilities, signal level, and frequency.
+- Requests a standard Android Wi-Fi scan and listens for the system result broadcast; also supports reading the latest cached results.
+- Displays SSID (or hidden-network label), advertised security capabilities, signal level in Android's 0–4 scale and dBm, frequency, and Wi-Fi band.
 - Reports whether Wi-Fi is enabled and whether USB devices are attached.
 - Includes unit tests for the Wi-Fi security classifier.
 
@@ -38,7 +38,7 @@ The GitHub Actions workflow at `.github/workflows/android-validation.yml` runs t
 
 ## Android limitations
 
-Android controls Wi-Fi scanning and may throttle scan requests. This app reads the latest results Android exposes; it does not force a fresh radio scan. Access may require runtime location permission and the device's location setting, depending on Android version and vendor behavior.
+Android controls Wi-Fi scanning and may throttle scan requests. The app can request a standard system scan, but Android may decline it or return cached results. Access may require runtime location permission and the device's location setting, depending on Android version and vendor behavior.
 
 USB device detection is informational only. It does not establish that an external Wi-Fi adapter is supported. Monitor mode and packet injection require a compatible chipset, Android kernel/driver support, suitable permissions, and device-specific testing. Root alone does not guarantee support.
 
