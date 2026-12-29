@@ -127,7 +127,21 @@ class MainActivity : Activity() {
         val usb = applicationContext.getSystemService(Context.USB_SERVICE) as UsbManager
         addLine("Wi-Fi enabled: ${wifi.isWifiEnabled}")
         addLine("USB devices currently attached: ${usb.deviceList.size}")
-        addLine("USB presence does not prove monitor-mode or packet-injection compatibility.")
+        usb.deviceList.values.forEach { device ->
+            val vendor = device.vendorId.toString(16).padStart(4, '0')
+            val product = device.productId.toString(16).padStart(4, '0')
+            val label = listOfNotNull(device.manufacturerName, device.productName)
+                .filter { it.isNotBlank() }
+                .joinToString(" ")
+                .ifBlank { "Unidentified USB device" }
+            val interfaceClasses = (0 until device.interfaceCount)
+                .map { device.getInterface(it).interfaceClass }
+                .distinct()
+                .joinToString(", ")
+                .ifBlank { "none" }
+            addLine("$label\\nUSB VID:PID $vendor:$product · Interfaces: $interfaceClasses")
+        }
+        addLine("USB presence or IDs do not prove Wi-Fi chipset, driver, monitor-mode, or packet-injection compatibility.")
         addLine("Root access and adapter driver support are not yet tested by this app.")
         if (!wifi.isWifiEnabled) {
             status.text = "Wi-Fi is off. Enable it in Android Settings to view scan results."
