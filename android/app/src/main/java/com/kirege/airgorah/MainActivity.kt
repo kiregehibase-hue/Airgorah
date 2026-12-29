@@ -139,7 +139,7 @@ class MainActivity : Activity() {
                 .distinct()
                 .joinToString(", ")
                 .ifBlank { "none" }
-            addLine("$label\\nUSB VID:PID $vendor:$product · Interfaces: $interfaceClasses")
+            addLine("$label\nUSB VID:PID $vendor:$product · Interfaces: $interfaceClasses")
         }
         addLine("USB presence or IDs do not prove Wi-Fi chipset, driver, monitor-mode, or packet-injection compatibility.")
         addLine("Root access and adapter driver support are not yet tested by this app.")
