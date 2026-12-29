@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.hardware.usb.UsbManager
 import android.net.wifi.WifiManager
+import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
@@ -107,6 +108,10 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST)
             return
         }
+        if (!isLocationEnabled()) {
+            status.text = "Android Location is turned off. Enable Location in system settings, then scan again."
+            return
+        }
         val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         if (!wifi.isWifiEnabled) {
             status.text = "Wi-Fi is turned off. Enable it in Android Settings, then scan again."
@@ -169,6 +174,10 @@ class MainActivity : Activity() {
             status.text = "Wi-Fi is off. Enable it in Android Settings to view scan results."
             return
         }
+        if (!isLocationEnabled()) {
+            status.text = "Android Location is turned off. Enable Location in system settings to read nearby Wi-Fi scan results."
+            return
+        }
         try {
             val results = wifi.scanResults
             status.text = statusMessage ?: "Showing ${results.size} results from Android's latest available system scan."
@@ -189,6 +198,15 @@ class MainActivity : Activity() {
             status.text = "Android denied access to Wi-Fi scan results. Check permission and system location settings."
         } catch (_: Exception) {
             status.text = "Could not read Wi-Fi results on this device."
+        }
+    }
+
+    private fun isLocationEnabled(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return true
+        return try {
+            (getSystemService(Context.LOCATION_SERVICE) as LocationManager).isLocationEnabled
+        } catch (_: Exception) {
+            false
         }
     }
 
