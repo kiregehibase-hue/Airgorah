@@ -48,3 +48,6 @@ USB device detection is informational only. It does not establish that an extern
 3. Test on a physical phone and record OS/vendor behavior.
 4. Research compatible external adapter/kernel combinations before implementing any adapter-specific integration.
 5. Add passive capture/import and defensive analysis only after device compatibility and privacy review.
+
+
+CI builds debug and unsigned release APKs and runs unit tests. The release APK must be signed by the owner before distribution.
